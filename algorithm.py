@@ -44,20 +44,36 @@ def process_zero_rows(matrix):
     return matrix
 
 def create_leading_ones(matrix):
-    leading_indx = 0
     found = 0
+    for n in range(len(matrix[0])):
+        leading_indx = 0
 
-    for n, col in enumerate(matrix):
-        for index, entry in enumerate(col):
-            if entry != 0:
-                leading_indx = index
-                found += 1
+        for m, col in enumerate(matrix):
+            for index, entry in enumerate(col):
+                if entry != 0:
+                    leading_indx = index
+                    found += 1
+                    break
+            if found >= 1:
+                matrix = interchange(leading_indx, 0, matrix)
+                a = 1 / (matrix[m][0])
+                matrix = type2(a, 0, matrix)
+                for row_below in range((len(matrix[0]) - 1), 0, - 1):
+                    a = -1 * matrix[m][row_below]
+                    matrix = type3(factor=a, row_indx1=0, row_indx2=row_below, matrix=matrix)
                 break
-        if found >= 1:
-            matrix = interchange(leading_indx, 0, matrix)
-            a = 1 / (matrix[n][0])
-            matrix = type2(a, 0, matrix)
-            break
+
+    return matrix
+
+def type3(factor, row_indx1, row_indx2, matrix):
+    # factor * row1 + row2 -> row2
+    row_1, row_2 = [], []
+
+    for col in range(len(matrix)):
+        row_1.append(matrix[col][row_indx1])
+        row_2.append(matrix[col][row_indx2])
+    for col in range(len(matrix)):
+        matrix[col][row_indx2] = factor * row_1[col] + row_2[col]
 
     return matrix
 
