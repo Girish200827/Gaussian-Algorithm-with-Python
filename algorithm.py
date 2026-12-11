@@ -26,7 +26,7 @@ def process_zero_rows(matrix):
     if zero_rows_count == len(matrix[0]):
         print("This is a zero matrix.")
         zero_matrix = True
-    elif 0 < zero_rows_count:
+    else:
         interchanged = 0
 
         for index in nonzero_row_indx:
@@ -41,9 +41,6 @@ def process_zero_rows(matrix):
                     matrix[col][index] = 0
                 interchanged += 1
 
-        print("This is not a zero matrix, but has few zero rows.")
-    else: print("This matrix has no zero rows.")
-
     return matrix
 
 def create_leading_ones(matrix):
@@ -57,8 +54,8 @@ def create_leading_ones(matrix):
                 found += 1
                 break
         if found >= 1:
-            print(leading_indx)
             break
+    matrix = interchange(leading_indx[0], 0, matrix)
     return matrix
 
 def interchange(row_indx1, row_indx2, matrix):
@@ -85,14 +82,22 @@ def display_matrix(matrix):
         print("No entries are in the matrix.")
         empty_matrix = True
 
+    step_print()
+
+def step_print():
+    print(" " * 3, "|")
+    print(" " * 3, "|")
+    print(" " * 3, "V")
+
 def main(matrix):
     display_matrix(matrix=matrix)
 
     if not empty_matrix:
         stp1_matrix = process_zero_rows(matrix=matrix)
         display_matrix(matrix=stp1_matrix)
-        stp2_matrix = create_leading_ones(matrix=stp1_matrix)
-        display_matrix(matrix=stp2_matrix)
+        if not zero_matrix:
+            stp2_matrix = create_leading_ones(matrix=stp1_matrix)
+            display_matrix(matrix=stp2_matrix)
 
 test_matrix = [[0,2],[2,0]]
 test_matrix2 = [[0, 0, 1], [1, 0, 1], [0, 0, 2]]
