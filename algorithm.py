@@ -45,33 +45,45 @@ def process_zero_rows(matrix):
 
 def create_leading_ones(matrix):
     found = 0
-    for n in range(len(matrix[0])):
-        leading_indx = 0
+    prev_found = 0
+    leading_indx = 0
+    #current_row_indx = 0
 
+    for n in range(len(matrix[0])):
         for m, col in enumerate(matrix):
             for index, entry in enumerate(col):
-                if entry != 0:
+                # find a non-zero in the column
+                if (entry != 0 and m == 0 and n == 0) or (entry != 0 and m == n and index > leading_indx):
                     leading_indx = index
                     found += 1
                     break
-            if found >= 1:
-                matrix = interchange(leading_indx, 0, matrix)
-                a = 1 / (matrix[m][0])
-                matrix = type2(a, 0, matrix)
-                for row_below in range((len(matrix[0]) - 1), 0, - 1):
-                    a = -1 * matrix[m][row_below]
-                    matrix = type3(factor=a, row_indx1=0, row_indx2=row_below, matrix=matrix)
+
+            if found > prev_found and m == n and col[leading_indx] != 0:
+                a = 1 / col[leading_indx]
+                matrix = type2(a, leading_indx, matrix)
+                if leading_indx == 0:
+                    for element in range((len(col) - 1), 0, -1):
+                        a = -1 * matrix[m][element]
+                        matrix = type3(a, leading_indx, element, matrix)
+                elif leading_indx == (len(col) - 1):
+                    for element in range(len(col) - 1):
+                        a = -1 * matrix[m][element]
+                        matrix = type3(a, leading_indx, element, matrix)
+                else:
+                    for element in range(len(col)):
+                        if element != leading_indx:
+                            a = -1 * matrix[m][element]
+                            matrix = type3(a, leading_indx, element, matrix)
+                matrix = interchange(leading_indx, (found - 1), matrix)
+                prev_found += 1
                 break
 
     return matrix
 
 def type3(factor, row_indx1, row_indx2, matrix):
     # factor * row1 + row2 -> row2
-    row_1, row_2 = [], []
+    row_1, row_2 = find_row(row_indx1, matrix), find_row(row_indx2, matrix)
 
-    for col in range(len(matrix)):
-        row_1.append(matrix[col][row_indx1])
-        row_2.append(matrix[col][row_indx2])
     for col in range(len(matrix)):
         matrix[col][row_indx2] = factor * row_1[col] + row_2[col]
 
@@ -88,11 +100,8 @@ def type2(factor, row_indx, matrix):
     return matrix
 
 def interchange(row_indx1, row_indx2, matrix):
-    row_1, row_2 = [], []
+    row_1, row_2 = find_row(row_indx1, matrix), find_row(row_indx2, matrix)
 
-    for col in range(len(matrix)):
-        row_1.append(matrix[col][row_indx1])
-        row_2.append(matrix[col][row_indx2])
     for col in range(len(matrix)):
         matrix[col][row_indx1] = row_2[col]
         matrix[col][row_indx2] = row_1[col]
@@ -113,6 +122,14 @@ def display_matrix(matrix):
 
     step_print()
 
+def find_row(row_indx, matrix):
+    row = []
+
+    for col in range(len(matrix)):
+        row.append(matrix[col][row_indx])
+
+    return row
+
 def step_print():
     print(" " * 3, "|")
     print(" " * 3, "|")
@@ -128,7 +145,6 @@ def main(matrix):
             stp2_matrix = create_leading_ones(matrix=stp1_matrix)
             display_matrix(matrix=stp2_matrix)
 
-test_matrix = [[0,2],[2,0]]
-test_matrix2 = [[0, 0, 1], [1, 0, 1], [0, 0, 2]]
+test_matrix = [[0, 2, 4, 2], [1, 3, 5, 4], [2, 6, 10, 8], [1, 1, 1, 2]]
 
 main(test_matrix)
